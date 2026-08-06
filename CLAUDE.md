@@ -34,7 +34,8 @@ JAVA_HOME=/c/java/jdk-21.0.10+7 ./gradlew test --tests "*.UserServiceTest.testMe
 ### Docker (Local Development)
 
 - Windows의 경우 **WSL2 + Docker** 설치 필요
-- `local` 프로필 시 `LocalDockerConfig`가 `docker-compose up -d`를 자동 실행
+- `local` 프로필 시 `spring-boot-docker-compose` 라이브러리가 `docker-compose.yml`을 자동 탐지해 기동 및 readiness 체크까지 처리 (`spring.docker.compose.enabled=true`, `lifecycle-management=start-only`)
+- postgres/redis/kafka는 커스텀 드라이버(log4jdbc)·SASL 설정 유지를 위해 `org.springframework.boot.ignore` 라벨로 자동 ServiceConnection 비활성화, 기존 `application-local.yml` 접속 정보를 그대로 사용
 
 ```bash
 # 수동 실행 시
@@ -372,7 +373,7 @@ src/main/java/com/example/basicarch/
 │   ├── interceptor/    — RoleInterceptor
 │   ├── listener/       — CacheListener (앱 시작 시 캐시 초기화)
 │   └── scheduler/      — CacheScheduler
-│   — CacheConfig, CorsConfig, LocalDockerConfig, QueryDslConfig,
+│   — CacheConfig, CorsConfig, QueryDslConfig,
 │     RedisConfig, SecurityConfig, SwaggerConfig, WebConfig
 └── module/             — Feature modules (code, user, menu, file, main)
                           Each module: controller/, converter/, entity/, facade/, model/, repository/, service/

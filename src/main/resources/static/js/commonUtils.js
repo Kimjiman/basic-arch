@@ -321,6 +321,9 @@ const fetchApi = {
         'Content-Type': 'application/json; charset=UTF-8',
         'x-requested-with': 'XMLHttpRequest'
     },
+    // 일반 API 호출용 타임아웃. 파일 업로드는 대용량 전송을 감안해 더 긴 uploadTimeoutMs를 쓴다.
+    defaultTimeoutMs: 15000,
+    uploadTimeoutMs: 60000,
     spinShow: () => {
         if (fetchApi.requestCount === 0) {
             spin.show();
@@ -333,18 +336,38 @@ const fetchApi = {
             spin.hide();
         }
     },
-    sendRequest: async (url, options) => {
+    sendRequest: async (url, options, timeoutMs = fetchApi.defaultTimeoutMs) => {
         fetchApi.spinShow();
-        const res = await fetch(url, options);
-        fetchApi.spinHide();
-        if (!res.ok) {
-            if (403 === res.status) {
-                document.location.href = "/login";
-            } else {
-                throw new Error(`${res}`);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            const res = await fetch(url, {...options, signal: controller.signal});
+            if (!res.ok) {
+                if (403 === res.status) {
+                    document.location.href = "/login";
+                    return;
+                }
+                const body = await res.json().catch(() => null);
+                throw new Error(body?.message || res.statusText || `HTTP ${res.status}`);
             }
+            const body = await res.json();
+            if (body && body.status !== 200) {
+                throw new Error(body.message || "요청 처리 중 오류가 발생했습니다.");
+            }
+            return body;
+        } catch (ex) {
+            if (ex.name === 'AbortError') {
+                throw new Error("요청 시간이 초과되었습니다. 잠시 후 다시 시도해주세요.");
+            }
+            if (ex instanceof TypeError) {
+                throw new Error("네트워크 연결을 확인해주세요.");
+            }
+            throw ex;
+        } finally {
+            clearTimeout(timeoutId);
+            // fetch()가 실패해도 스피너가 계속 떠 있지 않도록 항상 spinHide()를 호출한다.
+            fetchApi.spinHide();
         }
-        return await res.json();
     },
     get: async (url, params = '', headers = {}) => {
         const queryString = `?${new URLSearchParams(params).toString()}`;
@@ -370,13 +393,21 @@ const fetchApi = {
         };
         return fetchApi.sendRequest(url, options);
     },
+    patch: async (url, data = {}, headers = fetchApi.defaultHeaders) => {
+        const options = {
+            method: "PATCH",
+            headers: headers,
+            body: JSON.stringify(data)
+        };
+        return fetchApi.sendRequest(url, options);
+    },
     delete: async (url, params = '', headers = {}) => {
         const queryString = `${new URLSearchParams(params).toString()}`;
         const options = {
             method: "DELETE",
             headers: headers,
         };
-        if(stringUtils.isNotEmpty(params)) {
+        if (stringUtils.isNotEmpty(params)) {
             url = `${url}?${queryString}`;
         }
         return fetchApi.sendRequest(url, options);
@@ -389,7 +420,7 @@ const fetchApi = {
             method: "POST",
             body: formData
         };
-        return fetchApi.sendRequest(url, options);
+        return fetchApi.sendRequest(url, options, fetchApi.uploadTimeoutMs);
     }
 };
 

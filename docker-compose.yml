@@ -27,6 +27,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    labels:
+      # log4jdbc wrapper URL을 유지하기 위해 Spring Boot의 자동 ServiceConnection을 비활성화
+      org.springframework.boot.ignore: true
 
   redis:
     image: redis:7-alpine
@@ -41,6 +44,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    labels:
+      org.springframework.boot.ignore: true
 
   prometheus:
     image: prom/prometheus:latest
@@ -107,11 +112,14 @@ services:
       test:
         [
           "CMD-SHELL",
-          "kafka-topics.sh --bootstrap-server localhost:9094 --list",
+          "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9094 --list",
         ]
       interval: 15s
       timeout: 10s
       retries: 5
+    labels:
+      # SASL + 커스텀 리스너명(CLIENT/CONTROLLER/INTERNAL)을 사용하므로 자동 인식 대상에서 제외
+      org.springframework.boot.ignore: true
 
   kafka-ui:
     image: provectuslabs/kafka-ui:latest

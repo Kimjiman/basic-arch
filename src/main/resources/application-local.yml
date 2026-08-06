@@ -30,6 +30,11 @@ spring:
       enabled: true
   kafka:
     bootstrap-servers: localhost:19092
+  docker:
+    compose:
+      enabled: true
+      # 앱 종료 시 컨테이너를 내리지 않고 계속 기동 상태로 둠 (기존 동작 유지)
+      lifecycle-management: start-only
 
 file:
   store:

@@ -26,6 +26,10 @@ spring:
       spec: maximumSize=500,expireAfterWrite=1h
   profiles:
     default: local
+  docker:
+    compose:
+      # local 프로필에서만 활성화 (application-local.yml에서 true로 재정의)
+      enabled: false
   kafka:
     properties:
       security.protocol: SASL_PLAINTEXT

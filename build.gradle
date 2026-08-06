@@ -74,6 +74,7 @@ dependencies {
 
     // Dev Tools
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
 
     // Test
     testImplementation 'org.instancio:instancio-junit:3.6.0'

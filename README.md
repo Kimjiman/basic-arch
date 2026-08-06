@@ -52,7 +52,7 @@ Service는 서로를 모르고, 로직 조합이 필요하면 Facade에서 여�
 
 > 서비스 안에 다른서비스를 호출하는 걸 근본적으로 차단하여, 순환 참조가 구조적으로 절대 발생할 수 없음
 
-- Bean Validation 대신 [ToyAssert](src/main/java/com/example/basicarch/base/exception/ToyAssert.java)를 Facade에서 처리와 검증
+- Bean Validation 대신 [ToyAssert](src/main/java/com/basicarch/base/exception/ToyAssert.java)를 Facade에서 처리와 검증
 
 > 입력, 비즈니스 검증이 Facade 레이어 한 곳에 모여 있어, 유지보수가 용이함
 
@@ -74,12 +74,12 @@ flowchart LR
 
 ### 프로젝트 공통 구조 - Base Class ###
 
-| 클래스                                                                                    | 역할                                      |
-|----------------------------------------------------------------------------------------|-----------------------------------------|
-| [BaseService](src/main/java/com/example/basicarch/base/service/BaseService.java)       | 모든 Service가 구현하는 인터페이스. 동일한 메서드 시그니처 강제 |
-| [BaseEntity](src/main/java/com/example/basicarch/base/model/BaseEntity.java)           | PK 체계 단일화, 생성일/수정일 이력 필드 자동화            |
-| [BaseModel](src/main/java/com/example/basicarch/base/model/BaseModel.java)             | Facade/Controller 계층에서 사용하는 DTO 기반 클래스  |
-| [BaseSearchParam](src/main/java/com/example/basicarch/base/model/BaseSearchParam.java) | 검색 조건 공통 파라미터 규격화                       |
+| 클래스                                                                            | 역할                                      |
+|--------------------------------------------------------------------------------|-----------------------------------------|
+| [BaseService](src/main/java/com/basicarch/base/service/BaseService.java)       | 모든 Service가 구현하는 인터페이스. 동일한 메서드 시그니처 강제 |
+| [BaseEntity](src/main/java/com/basicarch/base/model/BaseEntity.java)           | PK 체계 단일화, 생성일/수정일 이력 필드 자동화            |
+| [BaseModel](src/main/java/com/basicarch/base/model/BaseModel.java)             | Facade/Controller 계층에서 사용하는 DTO 기반 클래스  |
+| [BaseSearchParam](src/main/java/com/basicarch/base/model/BaseSearchParam.java) | 검색 조건 공통 파라미터 규격화                       |
 
 ### Entity / Model 분리
 
@@ -126,14 +126,14 @@ src/main/java/com/basicarch/
 
 ### 공통 유틸리티
 
-| 클래스                                                                                    | 주요 기능                                                 |
-|----------------------------------------------------------------------------------------|-------------------------------------------------------|
-| [StringUtils](src/main/java/com/example/basicarch/base/utils/StringUtils.java)         | isBlank/isEmpty, masking, lpad/rpad, regex, 포맷        |
-| [DateUtils](src/main/java/com/example/basicarch/base/utils/DateUtils.java)             | LocalDateTime-Date-String 변환, 요일, 날짜 연산               |
-| [CollectionUtils](src/main/java/com/example/basicarch/base/utils/CollectionUtils.java) | safeStream, merge, separationList, toMap, extractList |
-| [CryptoUtils](src/main/java/com/example/basicarch/base/utils/CryptoUtils.java)         | 랜덤 문자열 생성, SecretKey 생성                               |
-| [SessionUtils](src/main/java/com/example/basicarch/base/utils/SessionUtils.java)       | SecurityContext에서 현재 사용자 정보 조회                        |
-| [CommonUtils](src/main/java/com/example/basicarch/base/utils/CommonUtils.java)         | HTTP 응답 직접 쓰기, JWT 디코딩                                |
+| 클래스                                                                            | 주요 기능                                                 |
+|--------------------------------------------------------------------------------|-------------------------------------------------------|
+| [StringUtils](src/main/java/com/basicarch/base/utils/StringUtils.java)         | isBlank/isEmpty, masking, lpad/rpad, regex, 포맷        |
+| [DateUtils](src/main/java/com/basicarch/base/utils/DateUtils.java)             | LocalDateTime-Date-String 변환, 요일, 날짜 연산               |
+| [CollectionUtils](src/main/java/com/basicarch/base/utils/CollectionUtils.java) | safeStream, merge, separationList, toMap, extractList |
+| [CryptoUtils](src/main/java/com/basicarch/base/utils/CryptoUtils.java)         | 랜덤 문자열 생성, SecretKey 생성                               |
+| [SessionUtils](src/main/java/com/basicarch/base/utils/SessionUtils.java)       | SecurityContext에서 현재 사용자 정보 조회                        |
+| [CommonUtils](src/main/java/com/basicarch/base/utils/CommonUtils.java)         | HTTP 응답 직접 쓰기, JWT 디코딩                                |
 
 ## 4. 기능
 
@@ -154,7 +154,7 @@ B -->|Redis 토큰과 불일치|Y[❌ 중복 로그인]
 B -->|정상|C[새 accessToken 발급] --> A
 ```
 
-> [RefreshTokenStore](src/main/java/com/example/basicarch/base/security/jwt/token/RefreshTokenStore.java)는 인터페이스로 추상화되어
+> [RefreshTokenStore](src/main/java/com/basicarch/base/security/jwt/token/RefreshTokenStore.java)는 인터페이스로 추상화되어
 > 있어 Redis 외 다른 저장소로 교체 가능합니다.
 
 ### 인증 흐름 — 요청 인증
@@ -178,8 +178,8 @@ C --> D[SecurityContext 설정] --> E
 
 ### API 응답 형식
 
-module 디렉터리 범위 안의 모든 응답은 [ResponseAdvice](src/main/java/com/example/basicarch/config/advice/ResponseAdvice.java)
-를 통해 [Response<T>](src/main/java/com/example/basicarch/base/model/Response.java)로 래핑
+module 디렉터리 범위 안의 모든 응답은 [ResponseAdvice](src/main/java/com/basicarch/config/advice/ResponseAdvice.java)
+를 통해 [Response<T>](src/main/java/com/basicarch/base/model/Response.java)로 래핑
 
 ```java
 public static <T> Response<T> fail(int status, String error, String message) {
@@ -231,7 +231,7 @@ refPath(테이블명) + refId(PK) 조합으로 어느 도메인에나 파일을 
 ### local 환경
 
 Docker가 설치되어 있으면 프로젝트만 구동하면 됩니다. 프로젝트 구동
-시, [LocalDockerConfig](src/main/java/com/example/basicarch/config/LocalDockerConfig.java)에서 프로젝트 인프라를 자동으로 세팅해줍니다.
+시, [LocalDockerConfig](src/main/java/com/basicarch/config/LocalDockerConfig.java)에서 프로젝트 인프라를 자동으로 세팅해줍니다.
 
 ![docker](docs/img/dockerDesktop.png)
 
